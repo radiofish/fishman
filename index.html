@@ -17,12 +17,10 @@
        EDIT: ABOUT    — the bio blurb
        EDIT: PICTURE  — the portrait image (sits beside the headline
                         on desktop; hidden on mobile, see below)
+       EDIT: HISTORY  — tools and jobs
        EDIT: REACH    — the big footer links
 
-     Selected Work cards are NOT edited here — they're read from
-     works.json (fetched at load time) so the list can be updated
-     without touching any markup. See works.json in this same folder.
-     The three cards below are just the no-JS / fetch-failed fallback.
+     The apps that used to be listed here now live at selfish.tools.
 
      The portrait is served from resized WebP copies (assets/farid-480,
      -800, -1024.webp) with assets/farid.jpg as the fallback — if you
@@ -41,8 +39,6 @@
      render-blocking comes from a third-party origin. Archivo is one
      variable file covering every weight. -->
 <link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<!-- start fetching the Selected Work data alongside the HTML -->
-<link rel="preload" href="works.json" as="fetch" crossorigin>
 
 <style>
   @font-face{
@@ -74,9 +70,13 @@
     --h3:#8C8C8C;   /* San        — lighter still  */
     --h4:#BBBBBB;   /* Francisco  — lightest       */
 
-    --c1:#141414;
-    --c2:#202020;
-    --c3:#2C2C2C;
+    --c1:#EDECE7;
+    --c2:#E6E5DF;
+    --c3:#DFDED7;
+    --apps:#CDE2D5;
+    --school:#E9DDC3;
+    --card-ink:#0E0E0E;
+    --card-dim:#55554F;
     --card-border:transparent;
 
     --radius:8px;
@@ -103,6 +103,10 @@
     --c1:#1C1C1C;
     --c2:#262626;
     --c3:#303030;
+    --apps:#24483A;
+    --school:#54462A;
+    --card-ink:#FFFFFF;
+    --card-dim:#BDBDBD;
     --card-border:rgba(255,255,255,0.14);
     }
   }
@@ -122,6 +126,10 @@
     --c1:#1C1C1C;
     --c2:#262626;
     --c3:#303030;
+    --apps:#24483A;
+    --school:#54462A;
+    --card-ink:#FFFFFF;
+    --card-dim:#BDBDBD;
     --card-border:rgba(255,255,255,0.14);
   }
   :root.light{
@@ -136,9 +144,13 @@
     --h3:#8C8C8C;
     --h4:#BBBBBB;
 
-    --c1:#141414;
-    --c2:#202020;
-    --c3:#2C2C2C;
+    --c1:#EDECE7;
+    --c2:#E6E5DF;
+    --c3:#DFDED7;
+    --apps:#CDE2D5;
+    --school:#E9DDC3;
+    --card-ink:#0E0E0E;
+    --card-dim:#55554F;
     --card-border:transparent;
   }
 
@@ -253,62 +265,79 @@
   .about__label{ padding-top:0.35rem; }
   .about__text{ font-size:0.9rem; line-height:1.55; color:var(--ink); }
 
-  /* ---------- app cards ---------- */
-  .work{ padding:clamp(1rem,3vw,2rem) 0 clamp(3rem,8vw,5rem); }
-  .work__grid{
-    margin-top:clamp(1.5rem,4vw,2.5rem);
-    display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr));
-    gap:clamp(0.75rem,1.6vw,1.1rem);
+  /* ---------- history ----------
+     Tools sit in their own column and never change. Jobs are an
+     accordion: one card is open, the rest are narrow strips, and
+     tapping a strip opens it and closes the other. */
+  .hist{ padding:clamp(3rem,8vw,5rem) 0; }
+  .hist h2{ font-weight:400; margin-bottom:1.1rem; }
+  .hist__row{ --n:56px; --g:5px; --tall:230px; display:flex; gap:var(--g); }
+  .hist a{
+    color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:0.18em;
+    text-decoration-color:color-mix(in srgb, currentColor 35%, transparent);
   }
-  .card{
-    position:relative;
-    background:var(--c1); color:#fff;
-    padding:clamp(1rem,1.8vw,1.4rem);
-    display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr;
-    text-decoration:none;
-    border:1px solid var(--card-border);
-    border-radius:var(--radius);
-    transition:transform .2s ease, border-color .3s ease, background-color .3s ease;
-  }
-  .card--1{ background:var(--c1); }
-  .card--2{ background:var(--c2); }
-  .card--3{ background:var(--c3); }
+  .hist a:hover{ text-decoration-color:currentColor; }
+  .hist a:focus-visible{ outline:2px solid currentColor; outline-offset:3px; }
 
-  /* soft glare that tracks the tilt (see .tilt script), only shown
-     while a pointer is actively hovering — never on ambient gyro tilt */
-  .card::after{
-    content:""; position:absolute; inset:0; border-radius:inherit;
-    background:radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgba(255,255,255,.18), transparent 55%);
-    opacity:0; transition:opacity .3s ease; pointer-events:none;
-  }
-  .card.tilt-active::after{ opacity:1; }
+  .tools,.co{ height:var(--tall); border-radius:var(--radius); color:var(--card-ink); border:1px solid var(--card-border); }
+  .tools{ flex:0 0 clamp(10rem,22%,14rem); padding:1rem; background:var(--apps); display:flex; flex-direction:column; }
 
-  /* 4:3 spacer sets the card's minimum size; longer copy grows the card
-     (and its row) instead of being clipped */
-  .card::before{ content:""; grid-area:1 / 1 / -1 / -1; width:100%; aspect-ratio:4/3; pointer-events:none; }
+  .jobs{ flex:1; min-width:0; container-type:inline-size; }
+  .jobs ol{ list-style:none; display:flex; gap:var(--g); }
+  .co{
+    position:relative; overflow:hidden; background:var(--c1);
+    flex:0 1 var(--n); min-width:0;
+    transition:flex-grow .45s cubic-bezier(.3,.8,.3,1);
+  }
+  .co:nth-child(3n+2){ background:var(--c2); }
+  .co:nth-child(3n){ background:var(--c3); }
+  .co.open{ flex-grow:1; }
 
-  .card__top{ grid-area:1 / 1; display:flex; justify-content:space-between; align-items:flex-start; }
-  .card__tag{
-    font-family:"IBM Plex Mono", monospace; font-size:0.62rem;
-    letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.55);
+  .co__tab{
+    position:absolute; inset:0 auto 0 0; width:calc(var(--n) - 2px); z-index:1;
+    display:flex; flex-direction:column; justify-content:space-between; align-items:center;
+    padding:1rem 0; border:0; background:none; color:inherit; font:inherit; cursor:pointer;
+    transition:opacity .2s ease .15s; -webkit-tap-highlight-color:transparent;
   }
-  .card__icon{ width:34px; height:34px; flex:0 0 auto; color:#fff; }
-  .card__icon svg{ width:100%; height:100%; display:block; }
-  /* title sits at the same height on every card; spare space goes
-     between the description and Visit, which stays pinned to the bottom */
-  .card__body{ grid-area:2 / 1; display:flex; flex-direction:column; align-items:flex-start; padding-top:0.9rem; }
-  .card__body .card__link{ margin-top:auto; padding-top:1rem; }
-  .card__name{ font-weight:700; font-size:clamp(1.05rem,1.7vw,1.3rem); line-height:1.1; letter-spacing:-0.01em; }
-  .card__desc{ margin-top:0.5rem; font-size:0.78rem; line-height:1.45; color:rgba(255,255,255,0.7); }
-  .card__link{
-    margin-top:1rem; font-family:"IBM Plex Mono", monospace;
-    font-size:0.68rem; letter-spacing:0.08em; text-transform:uppercase;
-    display:inline-flex; align-items:center; gap:0.4em; color:#fff;
+  .co__tab span{ writing-mode:vertical-rl; transform:rotate(180deg); font-weight:700; font-size:1.15rem; letter-spacing:-0.01em; line-height:1; }
+  .co__tab:focus-visible{ outline:2px solid currentColor; outline-offset:-4px; border-radius:var(--radius); }
+  .co.open .co__tab{ opacity:0; visibility:hidden; transition:none; }
+  @media (hover:hover){ .co__tab:hover span{ text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:0.2em; } }
+
+  /* the open card's text keeps its final width, so it never re-wraps
+     while the card is still sliding open */
+  .co__body{
+    position:absolute; inset:0 auto 0 0; width:calc(100cqw - 6 * (var(--n) + var(--g)) - 2px);
+    padding:1rem; display:flex; flex-direction:column;
+    opacity:0; visibility:hidden; transition:none;
   }
-  .card__link .arw{ transition:transform .2s ease; }
-  .card:hover{ transform:translateY(-3px); }
-  .card:hover .card__link .arw{ transform:translate(3px,-3px); }
-  .card:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; }
+  .co.open .co__body{ opacity:1; visibility:visible; transition:opacity .3s ease .15s; }
+
+  .logo{ width:24px; height:24px; display:block; flex:none; }
+  .co__name{ margin-top:0.9rem; font-weight:700; font-size:clamp(1.15rem,2.6vw,1.7rem); line-height:1.1; letter-spacing:-0.02em; }
+  .co__role{ margin-top:0.35rem; font-size:0.85rem; line-height:1.3; font-weight:500; }
+  .co__desc{ margin-top:0.5rem; font-size:0.85rem; line-height:1.45; color:var(--card-dim); max-width:26rem; }
+  .tools .co__desc{ color:inherit; }
+  .now{ margin-top:auto; font-family:"IBM Plex Mono", monospace; font-size:0.68rem; }
+
+  @media (max-width:960px){ .hist__row{ --n:40px; } }
+  @media (max-width:720px){
+    .hist__row{ --n:31px; --g:3px; --tall:264px; flex-direction:column; gap:8px; }
+    .tools{ flex:none; height:auto; display:grid; grid-template-columns:auto 1fr auto; align-items:center; column-gap:0.7rem; padding:0.8rem 0.9rem; }
+    .tools .co__name,.tools .co__desc{ margin:0; }
+    .tools .co__desc{ grid-column:2; }
+    .tools .now{ grid-column:3; grid-row:1; margin:0; }
+    .jobs{ flex:none; }
+    .co__body{ padding:0.8rem; }
+    .co__tab{ padding:0.8rem 0; }
+    .co__tab span{ font-size:0.95rem; }
+    .co__tab .logo{ width:18px; height:18px; }
+    .co__name{ font-size:1.15rem; }
+    .co__role,.co__desc{ font-size:0.8rem; }
+  }
+  @media (max-width:365px){ .hist__row{ --n:27px; --g:2px; --tall:284px; } }
+  @media (max-width:335px){ .hist__row{ --tall:342px; } }
+  @media (prefers-reduced-motion: reduce){ .co,.co__tab,.co.open .co__body{ transition:none; } }
 
   /* ---------- reach ---------- */
   .reach{ display:grid; grid-template-columns:1fr 3.4fr; gap:1.5rem; padding:0 0 clamp(3rem,8vw,5.5rem); }
@@ -360,16 +389,13 @@
 
   @media (prefers-reduced-motion: reduce){
     .headline span i,.reveal{ animation:none; transform:none; opacity:1; }
-    html,body,.card{ transition:none; }
+    html,body{ transition:none; }
   }
 
   /* ---------- responsive ---------- */
   @media (max-width:720px){
     .hero,.about,.reach{ grid-template-columns:1fr; gap:0.75rem; }
     .hero__label,.about__label,.reach__label{ padding-top:0; }
-    .work__grid{ grid-template-columns:1fr; }
-    .card{ min-height:150px; }
-    .card::before{ aspect-ratio:auto; }
     .bar .mid{ display:none; }
     .reach__links a{ font-size:clamp(2rem,13vw,3rem); }
 
@@ -455,66 +481,89 @@
     <span class="label about__label reveal">[ About ]</span>
     <p class="about__text reveal">
       I’m a lifelong builder and creative who loves bringing ideas to
-      life. First for myself and then for anyone else out there who
-      might find them interesting.
+      life. By day, I lead teams that build consumer products.
     </p>
   </section>
 
-  <!-- Selected Work — populated from works.json by the script below.
-       These three cards are the fallback shown if the fetch fails
-       (e.g. opened as a local file:// page instead of served). -->
-  <section class="work">
-    <span class="label">[ Selected Work ]</span>
-    <div class="work__grid" id="work-grid">
-
-      <a class="card card--1 tilt" href="#">
-        <div class="card__top">
-          <span class="card__tag">[ Web ]</span>
-          <span class="card__icon" aria-hidden="true">
-            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4">
-              <rect x="5" y="5" width="30" height="30"/><path d="M5 15h30M15 5v30"/>
-            </svg>
-          </span>
-        </div>
-        <div class="card__body">
-          <div class="card__name">App One</div>
-          <p class="card__desc">One line on what it does and who it’s for.</p>
-          <span class="card__link">Visit <span class="arw">↗</span></span>
-        </div>
-      </a>
-
-      <a class="card card--2 tilt" href="#">
-        <div class="card__top">
-          <span class="card__tag">[ iOS ]</span>
-          <span class="card__icon" aria-hidden="true">
-            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4">
-              <circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="5" fill="currentColor"/>
-            </svg>
-          </span>
-        </div>
-        <div class="card__body">
-          <div class="card__name">App Two</div>
-          <p class="card__desc">One line on what it does and who it’s for.</p>
-          <span class="card__link">Visit <span class="arw">↗</span></span>
-        </div>
-      </a>
-
-      <a class="card card--3 tilt" href="#">
-        <div class="card__top">
-          <span class="card__tag">[ Web ]</span>
-          <span class="card__icon" aria-hidden="true">
-            <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4">
-              <path d="M20 5l15 26H5z"/>
-            </svg>
-          </span>
-        </div>
-        <div class="card__body">
-          <div class="card__name">App Three</div>
-          <p class="card__desc">One line on what it does and who it’s for.</p>
-          <span class="card__link">Visit <span class="arw">↗</span></span>
-        </div>
-      </a>
-
+  <!-- EDIT: HISTORY — newest first. Each <li> is one company; the one
+       with class "open" is showing when the page loads. The CSS assumes
+       seven (six closed): if that changes, update the 6 in .co__body. -->
+  <section class="hist">
+    <h2 class="label">[ History ]</h2>
+    <div class="hist__row">
+      <div class="tools">
+        <img class="logo" src="assets/logos/selfish.svg" alt="" width="64" height="64">
+        <h3 class="co__name"><a href="https://selfish.tools">selfish.tools</a></h3>
+        <p class="co__desc">Apps I made for me.</p>
+        <p class="now">Now</p>
+      </div>
+      <div class="jobs">
+        <ol>
+          <li class="co open">
+            <button class="co__tab" type="button" aria-expanded="true" aria-controls="co-handshake"><img class="logo" src="assets/logos/handshake.png" alt="" width="64" height="64"><span>Handshake</span></button>
+            <div class="co__body" id="co-handshake">
+              <img class="logo" src="assets/logos/handshake.png" alt="" width="64" height="64">
+              <h3 class="co__name"><a href="https://joinhandshake.com">Handshake</a></h3>
+              <p class="co__role">Senior Director of Product</p>
+              <p class="co__desc">I lead the consumer team.</p><p class="now">Now</p>
+            </div>
+          </li>
+          <li class="co">
+            <button class="co__tab" type="button" aria-expanded="false" aria-controls="co-uber"><img class="logo" src="assets/logos/uber.png" alt="" width="64" height="64"><span>Uber</span></button>
+            <div class="co__body" id="co-uber">
+              <img class="logo" src="assets/logos/uber.png" alt="" width="64" height="64">
+              <h3 class="co__name"><a href="https://www.uber.com">Uber</a></h3>
+              <p class="co__role">Group Product Manager</p>
+              <p class="co__desc">I led the grocery and retail consumer teams.</p>
+            </div>
+          </li>
+          <li class="co">
+            <button class="co__tab" type="button" aria-expanded="false" aria-controls="co-timingis"><img class="logo" src="assets/logos/timing.png" alt="" width="64" height="64"><span>timing.is</span></button>
+            <div class="co__body" id="co-timingis">
+              <img class="logo" src="assets/logos/timing.png" alt="" width="64" height="64">
+              <h3 class="co__name"><a href="https://timing.is">timing.is</a></h3>
+              <p class="co__role">Co-founder &amp; CEO</p>
+              <p class="co__desc">I made an app for events and tasks.</p>
+            </div>
+          </li>
+          <li class="co">
+            <button class="co__tab" type="button" aria-expanded="false" aria-controls="co-pinterest"><img class="logo" src="assets/logos/pinterest.png" alt="" width="64" height="64"><span>Pinterest</span></button>
+            <div class="co__body" id="co-pinterest">
+              <img class="logo" src="assets/logos/pinterest.png" alt="" width="64" height="64">
+              <h3 class="co__name"><a href="https://www.pinterest.com">Pinterest</a></h3>
+              <p class="co__role">Principal Product Lead</p>
+              <p class="co__desc">I worked on monetization products.</p>
+            </div>
+          </li>
+          <li class="co">
+            <button class="co__tab" type="button" aria-expanded="false" aria-controls="co-yelp"><img class="logo" src="assets/logos/yelp.png" alt="" width="64" height="64"><span>Yelp</span></button>
+            <div class="co__body" id="co-yelp">
+              <img class="logo" src="assets/logos/yelp.png" alt="" width="64" height="64">
+              <h3 class="co__name"><a href="https://www.yelp.com">Yelp</a></h3>
+              <p class="co__role">Head of Growth</p>
+              <p class="co__desc">I started the growth team.</p>
+            </div>
+          </li>
+          <li class="co">
+            <button class="co__tab" type="button" aria-expanded="false" aria-controls="co-linkedin"><img class="logo" src="assets/logos/linkedin.png" alt="" width="64" height="64"><span>LinkedIn</span></button>
+            <div class="co__body" id="co-linkedin">
+              <img class="logo" src="assets/logos/linkedin.png" alt="" width="64" height="64">
+              <h3 class="co__name"><a href="https://www.linkedin.com">LinkedIn</a></h3>
+              <p class="co__role">Senior Product Manager</p>
+              <p class="co__desc">I worked on university and alumni products.</p>
+            </div>
+          </li>
+          <li class="co">
+            <button class="co__tab" type="button" aria-expanded="false" aria-controls="co-microsoft"><img class="logo" src="assets/logos/microsoft.png" alt="" width="64" height="64"><span>Microsoft</span></button>
+            <div class="co__body" id="co-microsoft">
+              <img class="logo" src="assets/logos/microsoft.png" alt="" width="64" height="64">
+              <h3 class="co__name"><a href="https://www.microsoft.com">Microsoft</a></h3>
+              <p class="co__role">Senior Product Lead, Bing</p>
+              <p class="co__desc">I worked on whole page relevance (autosuggest, related searches, query understanding, deeplinking, etc).</p>
+            </div>
+          </li>
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -588,71 +637,19 @@
     }
   })();
 
-  /* Selected Work — read from works.json so the list can be edited
-     without touching this file. Falls back to the static cards above
-     (left in the markup) if the fetch fails, e.g. a local file:// open. */
+  /* History — tap a closed company to open it; the open one closes. */
   (function(){
-    var ICONS = {
-      square:   '<rect x="5" y="5" width="30" height="30"/><path d="M5 15h30M15 5v30"/>',
-      circle:   '<circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="5" fill="currentColor"/>',
-      triangle: '<path d="M20 5l15 26H5z"/>',
-      clock:    '<circle cx="20" cy="20" r="15"/><path d="M20 11v9l6 4"/>',
-      bubbles:  '<circle cx="15" cy="16" r="8"/><circle cx="27" cy="25" r="5"/>',
-      stack:    '<rect x="7" y="7" width="26" height="6"/><rect x="7" y="17" width="26" height="6"/><rect x="7" y="27" width="26" height="6"/>',
-      footprint:'<ellipse cx="20" cy="25" rx="7" ry="10"/><circle cx="13" cy="10" r="2" fill="currentColor" stroke="none"/><circle cx="18" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="23" cy="7" r="2" fill="currentColor" stroke="none"/><circle cx="28" cy="10" r="2" fill="currentColor" stroke="none"/>',
-      note:     '<circle cx="13" cy="30" r="4"/><circle cx="27" cy="27" r="4"/><path d="M17 30V10l14-3v18"/>',
-      chat:     '<rect x="6" y="9" width="28" height="18" rx="4"/><path d="M14 27v6l6-6"/>',
-      guitar:   '<circle cx="16" cy="27" r="8"/><circle cx="22" cy="17" r="5.5"/><path d="M25 13L33 3"/><path d="M33 3L37 1M33 3L36 6"/><circle cx="15" cy="25" r="2" fill="currentColor" stroke="none"/>'
-    };
-    /* Icons that carry their own fill colors instead of using currentColor —
-       full <svg> markup, not a fragment for the ICONS wrapper below.
-       "wheel" reproduces Vibe Rater's own live conic-gradient spin button
-       (pink/cyan/amber thirds), read from its computed CSS. */
-    var CUSTOM_ICONS = {
-      wheel: '<svg viewBox="0 0 40 40"><path d="M20 20 20 4A16 16 0 0 1 33.86 28Z" fill="#FF006E"/><path d="M20 20 33.86 28A16 16 0 0 1 6.14 28Z" fill="#00F5FF"/><path d="M20 20 6.14 28A16 16 0 0 1 20 4Z" fill="#FFBE0B"/></svg>'
-    };
-    function esc(s){
-      return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-        return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    var all = [].slice.call(document.querySelectorAll('.co'));
+    all.forEach(function(co){
+      co.querySelector('.co__tab').addEventListener('click', function(){
+        all.forEach(function(o){
+          o.classList.toggle('open', o === co);
+          o.querySelector('.co__tab').setAttribute('aria-expanded', o === co);
+        });
+        // the tapped strip is gone now, so hand keyboard focus to the title
+        co.querySelector('a').focus({ preventScroll:true });
       });
-    }
-    function iconHTML(iconKey){
-      iconKey = iconKey || 'square';
-      if(iconKey.indexOf('data:') === 0 || iconKey.indexOf('image:') === 0){
-        var src = iconKey.indexOf('image:') === 0 ? iconKey.slice(6) : iconKey;
-        return '<img src="' + esc(src) + '" alt="" width="34" height="34" style="border-radius:8px;display:block;object-fit:cover;">';
-      }
-      if(iconKey.indexOf('emoji:') === 0){
-        return '<span style="font-size:1.7rem;line-height:1;display:block;">' + esc(iconKey.slice(6)) + '</span>';
-      }
-      if(CUSTOM_ICONS[iconKey]) return CUSTOM_ICONS[iconKey];
-      return '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4">' + (ICONS[iconKey] || ICONS.square) + '</svg>';
-    }
-    function cardHTML(item, i){
-      var tone = (i % 3) + 1;
-      return (
-        '<a class="card card--' + tone + ' tilt" href="' + esc(item.url || '#') + '">' +
-          '<div class="card__top">' +
-            '<span class="card__tag">[ ' + esc(item.tag || '') + ' ]</span>' +
-            '<span class="card__icon" aria-hidden="true">' + iconHTML(item.icon) + '</span>' +
-          '</div>' +
-          '<div class="card__body">' +
-            '<div class="card__name">' + esc(item.name) + '</div>' +
-            '<p class="card__desc">' + esc(item.description) + '</p>' +
-            '<span class="card__link">Visit <span class="arw">↗</span></span>' +
-          '</div>' +
-        '</a>'
-      );
-    }
-    fetch('works.json')
-      .then(function(res){ return res.ok ? res.json() : null; })
-      .then(function(items){
-        if(!Array.isArray(items) || !items.length) return;
-        var grid = document.getElementById('work-grid');
-        if(!grid) return;
-        grid.innerHTML = items.map(cardHTML).join('');
-      })
-      .catch(function(){ /* keep the static fallback cards */ });
+    });
   })();
 
   /* Mobile parallax band — pans the (oversized) image across its
@@ -691,7 +688,7 @@
     onScroll(); // first pass on the next frame, not mid-parse (avoids a forced reflow)
   })();
 
-  /* Fun extra: subtle 3D tilt on the portrait and work cards, driven
+  /* Fun extra: subtle 3D tilt on the portrait, driven
      by the cursor on desktop or the device gyroscope on mobile — a
      small wink that the page reacts to you, not a redesign. Only
      these bounded elements tilt (never the whole page), and it's
