@@ -340,12 +340,12 @@
   @media (prefers-reduced-motion: reduce){ .co,.co__tab,.co.open .co__body{ transition:none; } }
 
   /* ---------- reach ---------- */
-  .reach{ display:grid; grid-template-columns:1fr 3.4fr; gap:1.5rem; padding:0 0 clamp(3rem,8vw,5.5rem); }
-  .reach__label{ padding-top:0.9rem; }
-  .reach__links{ display:flex; flex-direction:column; }
+  .reach{ display:grid; grid-template-columns:1fr 3.4fr; gap:1.5rem; align-items:center; padding:0 0 clamp(3rem,8vw,5.5rem); }
+  .reach__label{ padding-top:0; }
+  .reach__links{ display:flex; gap:1.5rem; }
   .reach__links a{
-    font-weight:800; font-size:clamp(2.1rem,7.5vw,4.6rem);
-    line-height:0.96; letter-spacing:-0.03em; text-transform:uppercase;
+    font-weight:800; font-size:1.15rem; padding:0.5rem 0;
+    line-height:1.1; letter-spacing:-0.01em; text-transform:uppercase;
     color:var(--ink); text-decoration:none; width:max-content; max-width:100%;
     transition:opacity .18s ease;
   }
@@ -397,7 +397,6 @@
     .hero,.about,.reach{ grid-template-columns:1fr; gap:0.75rem; }
     .hero__label,.about__label,.reach__label{ padding-top:0; }
     .bar .mid{ display:none; }
-    .reach__links a{ font-size:clamp(2rem,13vw,3rem); }
 
     /* portrait is desktop-only; mobile keeps the plain [ Index ] label */
     .hero__label{ display:block; }
@@ -455,10 +454,6 @@
     .headline .t3{ margin-right:0.2em; }
     .hist h2{ margin-bottom:0.7rem; }
     .hist__row{ --tall:clamp(176px, 27vh, 280px); }
-    .reach{ align-items:center; }
-    .reach__label{ padding-top:0; }
-    .reach__links{ flex-direction:row; gap:0.7em; font-size:clamp(1.9rem,5.4vh,3rem); }
-    .reach__links a{ font-size:inherit; }
   }
 </style>
 </head>
