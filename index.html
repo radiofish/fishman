@@ -438,6 +438,28 @@
       will-change:transform;
     }
   }
+  /* ---------- one screen on laptops and up ----------
+     From 961px wide and 620px tall the whole page fits the window:
+     type and cards scale with its height, and leftover space is shared
+     evenly between sections. Smaller windows scroll as usual. */
+  @media (min-width:961px) and (min-height:620px){
+    .frame{ justify-content:space-between; }
+    .bar{ padding:clamp(0.95rem,2.2vh,1.1rem) 0 clamp(0.7rem,1.8vh,1.1rem); }
+    .bar--bottom{ padding:clamp(0.7rem,1.8vh,1.1rem) 0 clamp(0.95rem,2.2vh,1.1rem); margin-top:0; }
+    .hero,.hist,.reach{ padding:0; }
+    .about{ margin-top:0; }
+    .hero{ align-items:center; }
+    .hero__media{ align-self:center; width:min(100%, 34vh); }
+    .headline{ font-size:clamp(3.2rem, min(9.8vh, 8.2vw), 5.4rem); }
+    .headline .t3,.headline .t4{ display:inline-block; vertical-align:top; }
+    .headline .t3{ margin-right:0.2em; }
+    .hist h2{ margin-bottom:0.7rem; }
+    .hist__row{ --tall:clamp(176px, 27vh, 280px); }
+    .reach{ align-items:center; }
+    .reach__label{ padding-top:0; }
+    .reach__links{ flex-direction:row; gap:0.7em; font-size:clamp(1.9rem,5.4vh,3rem); }
+    .reach__links a{ font-size:inherit; }
+  }
 </style>
 </head>
 
@@ -586,7 +608,7 @@
 
   <!-- BOTTOM BAR -->
   <footer class="bar bar--bottom">
-    <span>Farid H. &rsquo;26</span>
+    <span>Farid H. &rsquo;27</span>
     <span>All rights reserved</span>
   </footer>
 
